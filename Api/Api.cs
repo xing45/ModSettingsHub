@@ -210,6 +210,7 @@ namespace ModSettingsHub.Api
             try
             {
                 if (string.IsNullOrEmpty(text)) return false;
+                if (string.Equals(text.Trim(), "None", StringComparison.OrdinalIgnoreCase)) return true;
                 string[] parts = text.Split('+');
                 for (int i = 0; i < parts.Length; i++)
                 {

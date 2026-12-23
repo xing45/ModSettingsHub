@@ -631,14 +631,49 @@ namespace ModSettingsHub
                 lrt.offsetMin = new Vector2(12f, 0f);
                 lrt.offsetMax = new Vector2(-270f, 0f);
 
-                var val = AddLabel(row, HotkeyStore.GetBinding(modId, spec), 17, new Color(1f, 0.86f, 0.38f, 1f));
+                string shown = HotkeyStore.GetBinding(modId, spec);
+                if (string.Equals(shown, "None", StringComparison.OrdinalIgnoreCase)) shown = "未绑定";
+                var val = AddLabel(row, shown, 17, new Color(1f, 0.86f, 0.38f, 1f));
                 val.alignment = Il2CppTMPro.TextAlignmentOptions.Center;
                 var vrt = val.rectTransform;
                 vrt.anchorMin = new Vector2(1f, 0f);
                 vrt.anchorMax = new Vector2(1f, 1f);
                 vrt.pivot = new Vector2(1f, 0.5f);
-                vrt.sizeDelta = new Vector2(140f, 0f);
-                vrt.anchoredPosition = new Vector2(-78f, 0f);
+                vrt.sizeDelta = new Vector2(110f, 0f);
+                vrt.anchoredPosition = new Vector2(-134f, 0f);
+
+                // 清除 = 解绑当前快捷键（显示「未绑定」）
+                var cb = NewRect("Clear", row);
+                cb.anchorMin = new Vector2(1f, 0.5f);
+                cb.anchorMax = new Vector2(1f, 0.5f);
+                cb.pivot = new Vector2(1f, 0.5f);
+                cb.sizeDelta = new Vector2(60f, 30f);
+                cb.anchoredPosition = new Vector2(-70f, 0f);
+                var cimg = cb.gameObject.AddComponent<Image>();
+                var cchip = GetSprite("T_WhiteCircle_Mini");
+                if (cchip != null) { cimg.sprite = cchip; cimg.type = Image.Type.Sliced; cimg.pixelsPerUnitMultiplier = 5f; }
+                cimg.color = new Color(0.16f, 0.1f, 0.1f, 0.95f);
+                cimg.raycastTarget = true;
+                var cbtn = cb.gameObject.AddComponent<Button>();
+                cbtn.targetGraphic = cimg;
+                cbtn.transition = Selectable.Transition.None;
+                cbtn.onClick.AddListener((UnityAction)(() =>
+                {
+                    try
+                    {
+                        HotkeyStore.SetBinding(modId, spec, "None");
+                        if (val != null) val.text = "未绑定";
+                        MelonLogger.Msg("hotkey clear: " + modId + "/" + spec.Id + " -> None");
+                    }
+                    catch { }
+                }));
+                var clab = AddLabel(cb, "清除", 15, ColText);
+                clab.alignment = Il2CppTMPro.TextAlignmentOptions.Center;
+                var crt = clab.rectTransform;
+                crt.anchorMin = Vector2.zero;
+                crt.anchorMax = Vector2.one;
+                crt.offsetMin = Vector2.zero;
+                crt.offsetMax = Vector2.zero;
 
                 // 重置 = 回到该 mod 注册的默认键（QualityPlus 默认未绑定）
                 var rb = NewRect("Reset", row);
