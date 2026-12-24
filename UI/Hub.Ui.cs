@@ -468,7 +468,7 @@ namespace ModSettingsHub
             object raw = prop.GetValue(ent);
             float val = ToFloat(raw);
             float min, max;
-            RangeFor(ent, val, out min, out max);
+            RangeFor(ent, val, whole, out min, out max);
 
             var slRt = NewRect("slider", row);
             slRt.anchorMin = new Vector2(0f, 0.5f);
@@ -525,7 +525,7 @@ namespace ModSettingsHub
 
         static readonly Regex RangeRx = new Regex(@"\(\s*(-?\d+(?:\.\d+)?)\s*\.\.\s*(-?\d+(?:\.\d+)?)\s*\)");
 
-        static void RangeFor(object ent, float v, out float min, out float max)
+        static void RangeFor(object ent, float v, bool whole, out float min, out float max)
         {
             min = 0f;
             max = 1f;
@@ -545,7 +545,8 @@ namespace ModSettingsHub
             }
             catch { }
 
-            if (v >= 0f && v <= 1f) { min = 0f; max = 1f; return; }
+            // 整数项（whole）不再套用 0..1 概率范围：否则值被调到 0/1 后滑块被锁死在 0..1 拉不回去。
+            if (!whole && v >= 0f && v <= 1f) { min = 0f; max = 1f; return; }
             if (v < 0f) { min = v * 2f; max = -v * 2f; if (max < 1f) max = 1f; return; }
             min = 0f;
             max = Mathf.Max(10f, v * 2f);
